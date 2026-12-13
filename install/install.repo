@@ -1,0 +1,25 @@
+#
+# Commands to clone the repositories needed at install time
+#
+# Derive this file as a install.priv in the install subdirectory of your provate repo 
+# in order to overload these variables with those of your choice using
+# the folliwng rules:
+#
+# When using a private repo modify the WODPRIV* variable to point to your repository
+# and not the public one as seen in the example below
+#
+# You can point to a local branch instead of master/main one 
+# to test a feature branch during deployment
+#
+# You can add the name of the directory at the end 
+# if the repo name is different from the upstream setup
+# example in the last line
+#
+# In case you use a local token, uncomment this one and use with WODPRIVREPO
+#token=`cat $EXEPATH/token`
+#
+GAMAINSBRANCH="main"
+GAMAINSREPO="https://github.com/bcornec/gama-install.git"
+#
+GAMAWEBBRANCH="main"
+GAMAWEBREPO="https://github.com/bcornec/gama-web.git"

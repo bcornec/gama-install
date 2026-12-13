@@ -1,0 +1,3 @@
+install.sh manages parameters and creates some env variables, as root then calls as GAMAUSER
+install-system-commons.sh which manages git clone, ssh rights/keys, , then calls 
+install-system.sh which manages gama.sh with vars, ansible-galaxy installs, ansible setup (inventory, group_vars/PKBDIR, ...), calls ansible, and application launch

@@ -1,0 +1,19 @@
+#!/bin/bash
+#
+# Script to restore the PostgreSQL DB
+#
+set -e
+
+source /etc/gama.sh
+
+TMS=`date +"%y%m%d"`
+
+# Find the more recent backup and use it except if a param was given
+if [ _"$1" = _"" ]; then 
+	BKPFILE=`ls -tr $GAMABACKUPDIR/*.sql | tail -1`
+else
+	BKPFILE="$1"
+fi
+
+# Backup in plain format => restore with psql
+#restore-cmd 2> $WODBACKUPDIR/wod-restore-db-$TMS.log

@@ -1,0 +1,12 @@
+[Unit]
+Description=Launching GAMA services
+After=syslog.target network.target
+
+[Service]
+Type=oneshot
+User={{ GAMAUSER }}
+ExecStart=/usr/local/bin/gama-app.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

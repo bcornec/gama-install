@@ -1,0 +1,60 @@
+---
+- name: Load variables generated at install time
+  ansible.builtin.include_vars: /etc/gama.yml
+
+- name: Ensure that required packages are installed for repo setup
+  become: true
+  become_user: root
+  ansible.builtin.apt:
+    pkg:
+      - apt-transport-https
+    state: present
+    update_cache: true
+
+- name: Ensure that common packages are installed for repo setup
+  become: true
+  become_user: root
+  ansible.builtin.package:
+    name:
+      - curl
+      - gnupg2
+      - ca-certificates
+    state: present
+
+- name: Update apt cache
+  become: true
+  become_user: root
+  ansible.builtin.apt:
+    update_cache: true
+  changed_when: false
+
+- name: Ensure all required packages are installed
+  become: true
+  become_user: root
+  ansible.builtin.package:
+    name:
+      - vim
+      - rsync
+      - unzip
+      - git
+    state: present
+
+- name: Ensure all unwanted common base packages are uninstalled
+  become: true
+  become_user: root
+  ansible.builtin.package:
+    pkg:
+      - systemd-timesyncd
+    state: absent
+
+- name: Ensure all required Debian packages are installed
+  become: true
+  become_user: root
+  ansible.builtin.package:
+    pkg:
+      - ufw
+      - cron
+      - iputils-ping
+      - python3-venv
+      - yq
+    state: present

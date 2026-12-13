@@ -1,0 +1,12 @@
+#!/bin/bash
+#
+# Script to backup the DB
+
+source /etc/gama.sh
+TMS=`date +"%y%m%d"`
+
+# Backup in plain format => restore with psql
+# CMD TBD
+# Purge backups more than 2 months old
+find $WODBACKUPDIR -type f -name '*.sql' -mtime +60 | xargs rm -f
+find $WODBACKUPDIR -type f -name '*.log' -mtime +60 | xargs rm -f
