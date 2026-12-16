@@ -61,13 +61,14 @@ export GAMAWEBDIR=$GAMAROOTDIR/gama-web
 export GAMALOCAL=$GAMALOCAL
 EOF
 
-if [ $GAMAINSECURE != 0 ]; then
+if [ "${GAMAINSECURE:-0}" != 0 ]; then
     cat >> $GAMALOCAL/bin/gama.sh << "EOF"
 
 # curl should not check certificates' validity
 export GAMACURLOPT="-k"
 #
 EOF
+fi
 
 chmod 755 $GAMALOCAL/bin/gama.sh
 source $GAMALOCAL/bin/gama.sh
@@ -78,7 +79,7 @@ cd $GAMAANSIBLEDIR
 # then they can be used in playbooks
 export GAMAANSPLAYOPT="-e GAMAGROUP=$GAMAGROUP -e GAMAUSER=$GAMAUSER -e GAMAWEBDIR=$GAMAWEBDIR -e GAMAANSIBLEDIR=$GAMAANSIBLEDIR -e GAMASCRIPTDIR=$GAMASCRIPTDIR -e GAMASYSDIR=$GAMASYSDIR -e GAMAINSDIR=$GAMAINSDIR -e @$GAMAANSIBLEDIR/group_vars/all.yml"
 
-cat >> $GAMALOCAL/bin/mageia.sh << "EOF"
+cat >> $GAMALOCAL/bin/mageia.sh << EOF
 export GAMAANSPLAYOPT="$GAMAANSPLAYOPT"
 EOF
 
@@ -106,7 +107,7 @@ GAMADISTRIB: $GAMADISTRIB
 GAMADISTRIBNAME: $GAMADISTRIBNAME
 GAMAWEBPORT: $GAMAWEBPORT
 GAMAWEBPROTO: $GAMAWEBPROTO
-GAMACURLOPT: $GAMACURLOPT
+GAMACURLOPT: ${GAMACURLOPT:-}
 EOF
 
 if ! command -v ansible-galaxy &> /dev/null
@@ -119,12 +120,6 @@ fi
 ansible-galaxy collection install community.general
 ansible-galaxy collection install ansible.posix
 
-# Inventory based on the installed system
-cat > $GAMAANSIBLEDIR/inventory << EOF
-[$GAMAGROUP]
-$GAMAWEBFQDN ansible_connection=local
-EOF
-
 if [ -f $GAMAANSIBLEDIR/group_vars/all.yml ]; then
     # Given as an example in the generated file so admin can adapt
     perl -p -e 's|^|#|' $GAMAANSIBLEDIR/group_vars/all.yml >> $GAMALOCAL/etc/mageia.yml
@@ -134,7 +129,7 @@ fi
 CMD="ansible-playbook -i inventory --limit $GAMAGROUP $GAMAANSPLAYOPT install_gama.yml"
 echo "Executing $CMD"
 $CMD
-if [ $? -ne 0 ]; then
+if ! $CMD; then
     echo "Install had errors exiting before launching startup"
     exit -1
 fi
