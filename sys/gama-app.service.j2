@@ -1,12 +1,42 @@
 [Unit]
 Description=Launching GAMA services
-After=syslog.target network.target
+After=syslog.target network-online.target
 
 [Service]
-Type=oneshot
 User={{ GAMAUSER }}
-ExecStart=/usr/local/bin/gama-app.sh
-RemainAfterExit=yes
+Group={{ GAMAUSER }}
+WorkingDirectory={{ GAMALOCAL }}/opt/{{ GAMAAPP }}
+
+# A single worker: the HelloAsso cache and the failed-login counter are
+# kept in memory, and must be shared by all the requests. Only reachable
+# from the machine itself: Caddy forwards the requests to it.
+ExecStart=/usr/bin/gunicorn \
+    --workers 1 \
+    --threads 4 \
+    --bind 127.0.0.1:8000 \
+    --timeout 120 \
+    run:app
+
+Restart=on-failure
+RestartSec=5
+
+# Files created by the app (users.json, invoices) readable by this user
+# only.
+UMask=0077
+
+# Environement variables for GAMA app
+Environment=INVOICE_DATABASE={{ GAMALOCAL }}/lib/{{ GAMAAPP }}/invoices.sqlite3
+Environment=USERS_FILE={{ GAMALOCAL }}/lib/{{ GAMAAPP }}/users.json
+
+# The data directory, {{ GAMALOCAL }}/lib/{{ GAMAAPP }}, owned by the service user.
+ReadWritePaths={{ GAMALOCAL }}/lib/{{ GAMAAPP }}
+
+# Restrictions: the whole file system is read-only for the service, code
+# included, except its data directory.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
 
 [Install]
 WantedBy=multi-user.target

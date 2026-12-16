@@ -1,0 +1,40 @@
+---
+- name: Check for installed packages
+  ansible.builtin.import_tasks: "{{ GAMAANSIBLEDIR }}/install_pkgs.yml"
+
+- name: Ensure all required packages are installed for GAMA app server
+  become: true
+  become_user: root
+  ansible.builtin.package:
+    pkg:
+      - caddy
+      - gunicorn
+      - python3-dotenv
+      - python3-flask
+      - python3-gunicorn
+      - python3-pytest
+      - python3-requests
+      - python3-venv
+
+- name: Ensure Caddy configuration file is setup
+  become: true
+  become_user: root
+  template: 
+    src: "{{ GAMAANSIBLEDIR }}/templates/etc/Caddyfile.j2"
+    dest: /etc/caddy/Caddyfile 
+    owner: caddy
+    group: root
+    mode: 0640
+    backup: yes
+
+- name: Enable GAMA services
+  become: true
+  become_user: root
+  ansible.builtin.systemd:
+    state: started
+    daemon_reload: true
+    enabled: true
+    name: "{{ item }}"
+  with_items: 
+    - caddy
+    - "{{ GAMAAPP }}"

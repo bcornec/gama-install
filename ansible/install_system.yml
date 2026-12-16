@@ -1,0 +1,14 @@
+---
+- name: Check for installed packages
+  ansible.builtin.import_tasks: "{{ GAMAANSIBLEDIR }}/install_pkgs.yml"
+
+- name: Setup ansible configuration
+  ansible.builtin.copy:
+    src: "{{ GAMAREPODIR }}/.ansible.cfg"
+    dest: "{{ ansible_facts['env']['HOME'] }}/.ansible.cfg"
+    mode: "0644"
+
+- name: 'Include role: system::gama-check-srv'
+  ansible.builtin.import_role:
+    name: system
+    tasks_from: gama-check-srv

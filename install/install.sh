@@ -144,8 +144,8 @@ source $EXEPATH/install.repo
 if [ -f $EXEPATH/install.priv ]; then
     source $EXEPATH/install.priv
 fi
-export GAMAWEBREPO GAMAINSREPO
-export GAMAWEBBRANCH GAMAINSBRANCH
+export GAMAWEBREPO GAMAINSREPO GAMAAPPREPO
+export GAMAWEBBRANCH GAMAINSBRANCH GAMAAPPBRANCH
 export GAMATMPDIR=/tmp/gama.$$
 # Exists on Ubuntu by default - create if not
 export GAMABACKUPDIR=/var/backups/gama
@@ -155,15 +155,17 @@ if grep -qE "^$GAMAUSER:" /etc/passwd; then
     GAMAHDIR=`grep -E "^$GAMAUSER" /etc/passwd | cut -d: -f6`
 
    # For idempotency, kill potentially existing jobs
+   systemctl stop gama-app
+   systemctl stop caddy
    # Clean potential remaining docker containers and images
-   docker --version 2>&1 /dev/null
-   if [ $? -eq 0 ]; then
-       systemctl restart docker
+   #docker --version 2>&1 /dev/null
+   #if [ $? -eq 0 ]; then
+       #systemctl restart docker
        #docker stop postgres
-       docker container prune -f
+       #docker container prune -f
        #docker rmi postgres adminer
-       systemctl stop docker
-   fi
+       #systemctl stop docker
+   #fi
 
     if ps auxww | grep -qE "^$GAMAUSER"; then
        pkill -u $GAMAUSER
@@ -182,6 +184,10 @@ if grep -qE "^$GAMAUSER:" /etc/passwd; then
             echo "Copying existing SSH keys for $GAMAUSER in $GAMATMPDIR"
             cp -a $GAMAHDIR/.ssh/[a-z]* $GAMATMPDIR
         fi
+	# Prepare dploy key
+	if [ -f $HDIR/.ssh/gama_deploy ]; then
+	    cp $HDIR/.ssh/gama_deploy $GAMATMPDIR
+	fi
         chown -R $GAMAUSER $GAMATMPDIR
     fi
     userdel -f -r $GAMAUSER
@@ -203,6 +209,13 @@ else
     echo "Generating ssh keys for non-pre-existing $GAMAUSER"
 fi
 useradd -U -m -s /bin/bash $GAMAUSER
+
+# This time it exists for sure
+export GAMAHDIR=`grep -E "^$GAMAUSER" /etc/passwd | cut -d: -f6`
+if [ -f $HDIR/.env ]; then
+    cp $HDIR/.env $GAMAHDIR
+    chown -R $GAMAUSER $GAMAHDIR/.env
+fi
 
 # Manage passwd
 export GAMAPWD=`cat /dev/urandom | tr -dc 'a-zA-Z0-9' | fold -w 8 | head -n 1`
@@ -233,7 +246,6 @@ echo "Installing $GAMADISTRIB specificities for GAMA server"
 $EXEPATH/install-system-$GAMADISTRIB.sh
 
 # In order to be able to access install script we need correct rights on the home dir of the uid launching the script
-GAMAHDIR=`grep -E "^$GAMAUSER" /etc/passwd | cut -d: -f6`
 BKPSTAT=`stat --printf '%a' $GAMAHDIR`
 echo "Found $GAMAUSER home directory $GAMAHDIR with rights $BKPSTAT"
 echo "Forcing temporarily open rights to access install scripts"
@@ -247,7 +259,7 @@ chmod o+x $HDIR
 # Now drop priviledges
 # Call the common install script to finish install
 echo "Installing common remaining stuff as $GAMAUSER"
-su - $GAMAUSER -w GAMAGROUP,GAMAWEBFQDN,GAMADISTRIB,GAMADISTRIBNAME,GAMAUSER,GAMAWEBREPO,GAMAINSREPO,GAMAWEBBRANCH,GAMAINSBRANCH,GAMAGENKEYS,GAMAINSECURE,GAMATMPDIR,GAMAWEBPORT,GAMAWEBPROTO,GAMABACKUPDIR -c "$EXEPATH/install-system-common.sh"
+su - $GAMAUSER -w GAMAGROUP,GAMAWEBFQDN,GAMADISTRIB,GAMADISTRIBNAME,GAMAUSER,GAMAWEBREPO,GAMAINSREPO,GAMAAPPREPO,GAMAWEBBRANCH,GAMAINSBRANCH,GAMAAPPBRANCH,GAMAGENKEYS,GAMAINSECURE,GAMATMPDIR,GAMAWEBPORT,GAMAWEBPROTO,GAMABACKUPDIR,GAMAHDIR -c "$EXEPATH/install-system.sh"
 
 echo "Setting up original rights for $GAMAHDIR with $BKPSTAT"
 chmod $BKPSTAT $GAMAHDIR

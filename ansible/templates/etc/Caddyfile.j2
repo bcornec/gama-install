@@ -1,0 +1,19 @@
+# Caddy configuration: HTTPS in front of the app.
+#
+# Replace the domain with the one pointed to the machine at OVH, then:
+#
+#   Should be placed at /etc/caddy/Caddyfile
+#   sudo systemctl reload caddy
+#
+# Caddy obtains and renews the certificate by itself (ports 80 and 443
+# must reach the machine). It adds the X-Forwarded-For, -Proto and -Host
+# headers that the app trusts with PROXY_COUNT=1.
+
+gama.assoc-gama.fr {
+    encode gzip
+
+    # Browsers only use HTTPS for this domain from now on.
+    header Strict-Transport-Security "max-age=31536000"
+
+    reverse_proxy 127.0.0.1:8000
+}

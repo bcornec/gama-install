@@ -1,0 +1,66 @@
+- name: Ensure all required packages are installed and db updated
+  become: true
+  become_user: root
+  ansible.builtin.package:
+    pkg:
+      # For repo management
+      - apt-listchanges
+      - curl
+      - gnupg2
+      - ca-certificates
+      # Server services and tools
+      - ansible
+      - apt-file
+      - bash-completion
+      - bind9-dnsutils
+      - bzip2
+      - cronie
+      - curl
+      - chkrootkit
+      - diffutils
+      - fail2ban
+      - inxi
+      - iotop
+      - iputils-ping
+      - git
+      - htop
+      - less
+      - locales
+      - locales-all
+      - lsof
+      - lshw
+      - man
+      - mutt
+      - netcat-traditional
+      - net-tools
+      - ntpsec
+      - openssh-client
+      - pciutils
+      - plocate
+      - postfix
+      - procmail
+      - python3-netaddr
+      - rsync
+      - screen
+      - shorewall
+      - sos
+      #- sshutout
+      - strace
+      - tcpdump
+      - unattended-upgrades
+      - unzip
+      - usbutils
+      - vim-nox
+      - wget
+      - xz-utils
+      - yq
+    state: present
+    update_cache: true
+
+- name: Ensure all unwanted common base packages are uninstalled
+  become: true
+  become_user: root
+  ansible.builtin.package:
+    pkg:
+      - systemd-timesyncd
+    state: absent

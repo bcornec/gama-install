@@ -1,1 +1,9 @@
-
+# Where local stuff happen
+GAMALOCAL: /usr/local
+# Name of the GAMA HelloAsso application
+GAMAAPP: gama-app
+# Automatic update vars
+GAMAMAIL: "contact@assoc-gama.fr"        # destinataire des rapports ; "" pour désactiver
+GAMAMAILERR: true        # true : mail seulement en cas d'erreur
+GAMAREBOOT: true                    # redémarrage automatique si un paquet l'exige
+GAMAREBOOTUSER: false        # false : pas de redémarrage si quelqu'un est connecté

@@ -1,0 +1,28 @@
+#!/bin/bash
+#
+set -e
+set -u
+set -o pipefail
+
+# Check conformity of the server
+# Some commands (ip) need to be found
+export PATH=$PATH:/sbin:/usr/sbin
+
+# Get needed variables build at install
+source {{ GAMALOCAL }}/bin/gama.sh
+LAUNCHUSER=`id -u -n`
+if [ _"$LAUNCHUSER" != _"{{ GAMAUSER }}" ]; then
+	echo "This script should be launched as user {{ GAMAUSER }}"
+	exit -1
+fi
+
+cd $GAMAANSIBLEDIR
+
+cmd=(ansible-playbook)
+
+#git remote update
+#git rebase 
+# Play the role of this system
+CMD="$cmd -i inventory --limit $GAMAGROUP $GAMAANSPLAYOPT gama.yml"
+echo "Executing $CMD"
+$CMD

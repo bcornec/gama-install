@@ -1,0 +1,11 @@
+- name: reload caddy
+  become: true
+  become_user: root
+  ansible.builtin.service: name=caddy state=reloaded
+
+- name: restart caddy
+  become: true
+  become_user: root
+  ansible.builtin.service: name=caddy state=restarted
+
+

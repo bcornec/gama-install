@@ -1,0 +1,11 @@
+# Used by both install and check
+#
+- name: Generate gama-check-srv
+  become: true
+  become_user: root
+  ansible.builtin.template:
+    src: "{{ GAMAANSIBLEDIR }}/templates/bin/gama-check-srv.j2"
+    dest: "{{ GAMALOCAL }}/bin/gama-check-srv"
+    owner: "{{ GAMAUSER }}"
+    group: "{{ GAMAUSER }}"
+    mode: '0755'

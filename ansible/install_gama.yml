@@ -1,0 +1,11 @@
+---
+- name: Playbook for GAMA Infra server installation
+  hosts: all
+  gather_facts: true
+
+  tasks:
+    - name: Load variables generated at install time
+      ansible.builtin.include_vars: "{{ GAMALOCAL }}/etc/gama.yml"
+
+    - name: Base setup for a GAMA Infra server
+      ansible.builtin.import_tasks: "{{ GAMAANSIBLEDIR }}/install_system.yml"
