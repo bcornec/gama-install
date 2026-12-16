@@ -156,14 +156,14 @@ if grep -qE "^$GAMAUSER:" /etc/passwd; then
 
    # For idempotency, kill potentially existing jobs
    # Clean potential remaining docker containers and images
-   docker --version 2>&1 /dev/null
-   if [ $? -eq 0 ]; then
-       systemctl restart docker
+   #docker --version 2>&1 /dev/null
+   #if [ $? -eq 0 ]; then
+       #systemctl restart docker
        #docker stop postgres
-       docker container prune -f
+       #docker container prune -f
        #docker rmi postgres adminer
-       systemctl stop docker
-   fi
+       #systemctl stop docker
+   #fi
 
     if ps auxww | grep -qE "^$GAMAUSER"; then
        pkill -u $GAMAUSER
