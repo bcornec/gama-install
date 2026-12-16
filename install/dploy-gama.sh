@@ -1,0 +1,21 @@
+#!/bin/bash
+#
+# Deploy an gama system remotely
+#
+# Use default ssh config for connection 
+# account should have sudo rights
+#
+GAMASRV=gama
+PRJ=gama-install
+
+# Some security
+set -e
+set -u
+set -o pipefail
+
+# git should be installed on the server
+ssh $GAMASRV "sudo apt install git -y"
+# get the install repo
+ssh $GAMASRV "git clone https://github.com/bcornec/$PRJ.git"
+# install the server
+ssh $GAMASRV "cd $PRJ/install ; sudo ./install.sh -g production"

@@ -1,0 +1,3 @@
+[production]
+vps-93eef01d.vps.ovh.ca ansible_connection=local
+ftp.cluster121.hosting.ovh.net
