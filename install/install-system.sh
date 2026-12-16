@@ -77,7 +77,8 @@ cd $GAMAANSIBLEDIR
 # Declares shell variables as ansible variables as well
 # then they can be used in playbooks
 export GAMAANSPLAYOPT="-e GAMAGROUP=$GAMAGROUP -e GAMAUSER=$GAMAUSER -e GAMAWEBDIR=$GAMAWEBDIR -e GAMAANSIBLEDIR=$GAMAANSIBLEDIR -e GAMASCRIPTDIR=$GAMASCRIPTDIR -e GAMASYSDIR=$GAMASYSDIR -e GAMAINSDIR=$GAMAINSDIR -e @$GAMAANSIBLEDIR/group_vars/all.yml"
-cat >> $GAMALOCAL/bin/mageia.sh << EOF
+
+cat >> $GAMALOCAL/bin/mageia.sh << "EOF"
 export GAMAANSPLAYOPT="$GAMAANSPLAYOPT"
 EOF
 
