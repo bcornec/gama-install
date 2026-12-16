@@ -138,7 +138,7 @@
     owner: root
     group: root
     mode: "0755"
-  with_fileglob: ['{{ GAMASYSDIR }}/gama*.j2', '{{ GAMAINSSYSDIR }}/gama*.j2', '{{ GAMAINSSYSDIR }}/gama-upd*']
+  with_fileglob: ['{{ GAMASYSDIR }}/gama*.j2', '{{ GAMASYSDIR }}/gama*.j2', '{{ GAMASYSDIR }}/gama-upd*']
 
 - name: Install the pkg update script
   become: true

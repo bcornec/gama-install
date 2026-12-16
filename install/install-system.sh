@@ -20,11 +20,9 @@ fi
 # GAMAINSDIR points to a subdir of gama-install
 PGAMAINSDIR=`dirname $GAMAINSDIR`
 GAMAROOTDIR=`dirname $PGAMAINSDIR`
-GAMAINSANSDIR="$PGAMAINSDIR/ansible"
-GAMAINSSCRIPTDIR="$PGAMAINSDIR/scripts"
-GAMAINSSYSDIR="$PGAMAINSDIR/sys"
-# valid on the node being installed
-GAMAANSIBLEDIR=$GAMAROOTDIR/ansible
+GAMASCRIPTDIR="$PGAMAINSDIR/scripts"
+GAMASYSDIR="$PGAMAINSDIR/sys"
+GAMAANSIBLEDIR=$PGAMAINSDIR/ansible
 
 # This is where mageia.sh will be stored
 GAMALOCAL=`ansible-inventory -i $GAMAANSIBLEDIR/inventory --host $GAMAGROUP --playbook-dir $GAMAANSIBLEDIR | jq ".GAMALOCAL" | sed 's/"//g'`
@@ -45,32 +43,21 @@ export GAMAROOTDIR=$GAMAROOTDIR
 # INSTALL PART
 # The install dir has some fixed subdirs  for shared content
 # gama-install (GAMAINSDIR)
-#    |---------- ansible (GAMAINSANSDIR)
-#    |---------- scripts (GAMAINSSCRIPTDIR)
+#    |---------- ansible (GAMAANSIBLEDIR)
+#    |---------- scripts (GAMASCRIPTDIR)
 #    |---------- skel
-#    |---------- sys (GAMAINSSYSDIR)
+#    |---------- sys (GAMASYSDIR)
 #
 export GAMAINSDIR=$GAMAINSDIR
-export GAMAINSANSDIR=$GAMAINSANSDIR
-export GAMAINSSYSDIR=$GAMAINSSYSDIR
-export GAMAINSSCRIPTDIR=$GAMAINSSCRIPTDIR
+export GAMASYSDIR=$GAMASYSDIR
+export GAMASCRIPTDIR=$GAMASCRIPTDIR
 export GAMAANSIBLEDIR=$GAMAANSIBLEDIR
 #
 export GAMAGROUP=$GAMAGROUP
 export GAMABACKUPDIR=$GAMABACKUPDIR
 
-# FRONTEND PART
-#    |---------- ansible (GAMAANSIBLEDIR)
-#    |---------- conf
-#    |---------- scripts (GAMASCRIPTDIR)
-#    |---------- sys (GAMASYSDIR)
-#
 export GAMAWEBDIR=$GAMAROOTDIR/gama-web
 #
-# DERIVED DIRS valid on the node being installed
-export GAMASYSDIR=$GAMAROOTDIR/gama-web/sys
-export GAMASCRIPTDIR=$GAMAROOTDIR/gama-web/scripts
-
 export GAMALOCAL=$GAMALOCAL
 EOF
 
@@ -89,7 +76,7 @@ cd $GAMAANSIBLEDIR
 
 # Declares shell variables as ansible variables as well
 # then they can be used in playbooks
-export GAMAANSPLAYOPT="-e GAMAGROUP=$GAMAGROUP -e GAMAUSER=$GAMAUSER -e GAMAWEBDIR=$GAMAWEBDIR -e GAMAANSIBLEDIR=$GAMAANSIBLEDIR -e GAMASCRIPTDIR=$GAMASCRIPTDIR -e GAMASYSDIR=$GAMASYSDIR -e GAMAINSDIR=$GAMAINSDIR -e GAMAINSSCRIPTDIR=$GAMAINSSCRIPTDIR -e GAMAINSANSDIR=$GAMAINSANSDIR -e GAMAINSSYSDIR=$GAMAINSSYSDIR -e @$GAMAINSANSDIR/group_vars/all.yml"
+export GAMAANSPLAYOPT="-e GAMAGROUP=$GAMAGROUP -e GAMAUSER=$GAMAUSER -e GAMAWEBDIR=$GAMAWEBDIR -e GAMAANSIBLEDIR=$GAMAANSIBLEDIR -e GAMASCRIPTDIR=$GAMASCRIPTDIR -e GAMASYSDIR=$GAMASYSDIR -e GAMAINSDIR=$GAMAINSDIR -e @$GAMAANSIBLEDIR/group_vars/all.yml"
 cat >> $GAMALOCAL/bin/mageia.sh << EOF
 export GAMAANSPLAYOPT="$GAMAANSPLAYOPT"
 EOF
