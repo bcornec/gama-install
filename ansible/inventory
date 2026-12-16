@@ -1,3 +1,5 @@
 [production]
 vps-93eef01d.vps.ovh.ca ansible_connection=local
+
+[gama-web]
 ftp.cluster121.hosting.ovh.net
