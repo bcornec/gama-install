@@ -8,8 +8,9 @@
       - gnupg2
       # Server services and tools
       - ansible
+      - apt-file
       - bash-completion
-      - bind-utils
+      - bind9-dnsutils
       - bzip2
       - cronie
       - curl
