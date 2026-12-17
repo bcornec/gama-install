@@ -22,7 +22,6 @@
       - git
       - htop
       - less
-      - lm_sensors
       - locales-en
       - locales-fr
       - lsof
@@ -35,8 +34,6 @@
       - ntpsec
       - openssh-clients
       - pciutils
-      - perl-Data-Dumper
-      - perl-Proc-ProcessTable
       - plocate
       - postfix
       - procmail
