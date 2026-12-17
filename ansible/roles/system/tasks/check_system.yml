@@ -1,0 +1,293 @@
+### PACKAGES ###
+- name: Check for installed packages
+  ansible.builtin.import_tasks: "{{ GAMAANSIBLEDIR }}/install_pkgs.yml"
+
+### SYSTEM LIMITS ###
+- name: Ensure correct nproc soft limits
+  become: true
+  become_user: root
+  community.general.pam_limits:
+    domain: "{{ GAMAUSER }}"
+    limit_type: soft
+    limit_item: nproc
+    value: "800000"
+
+- name: Ensure correct nproc hard limits
+  become: true
+  become_user: root
+  community.general.pam_limits:
+    domain: "{{ GAMAUSER }}"
+    limit_type: hard
+    limit_item: nproc
+    value: "800000"
+
+- name: Ensure correct nofile soft limits
+  become: true
+  become_user: root
+  community.general.pam_limits:
+    domain: "{{ GAMAUSER }}"
+    limit_type: soft
+    limit_item: nofile
+    value: "65535"
+
+- name: Ensure correct nofile hard limits
+  become: true
+  become_user: root
+  community.general.pam_limits:
+    domain: "{{ GAMAUSER }}"
+    limit_type: hard
+    limit_item: nofile
+    value: "65535"
+
+- name: Setup sysctl params
+  become: true
+  become_user: root
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+    state: present
+    reload: true
+    sysctl_set: true
+  with_items:
+    - { key: "net.ipv4.tcp_keepalive_time", value: "1800" }
+    - { key: "kernel.threads-max", value: "4096000" }
+    - { key: "kernel.pid_max", value: "200000" }
+    - { key: "vm.max_map_count", value: "600000" }
+
+- name: Ensure limits are correct for "{{ GAMAUSER }}" account
+  lineinfile:
+    path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
+    line: "{{ item }}"
+  with_items:
+    - "ulimit -u 641465"
+    - "ulimit -n 65535"
+
+- name: Setup logind.conf
+  become: true
+  become_user: root
+  lineinfile:
+    path: /etc/systemd/logind.conf
+    line: UserTasksMax=100000
+    state: present
+
+### USER SETUP ###
+- name: Copy the skeleton content under /etc/skel
+  become: true
+  become_user: root
+  ansible.posix.synchronize:
+    dest: /etc/skel/
+    src: '{{ GAMAREPODIR }}/skel/'
+
+- name: Test .profile file
+  ansible.builtin.command: ls "{{ ansible_facts['env']['HOME'] }}/.profile"
+  register: profile_path
+  failed_when: false
+  changed_when: false
+
+- name: Ensure we have a .profile file
+  ansible.builtin.copy:
+    src: /etc/skel/.bash_profile
+    dest: "{{ ansible_facts['env']['HOME'] }}/.profile"
+  when:
+    - profile_path.rc != 0
+
+### EDITOR ###
+- name: Ensure vim is the default EDITOR
+  lineinfile:
+    path: "{{ ansible_facts['env']['HOME'] }}/.profile"
+    line: export EDITOR=vim
+
+### I18N ###
+- name: 'Deploy template: /etc/sysconfig/i18n'
+  become: true
+  become_user: root
+  ansible.builtin.template:
+    src: templates/sysconfig/i18n.j2
+    dest: /etc/sysconfig/i18n
+    owner: root
+    group: root
+    mode: 0644
+    backup: yes
+
+- name: 'Deploy template: /etc/locale.conf'
+  become: true
+  become_user: root
+  ansible.builtin.template:
+    src: templates/etc/locale.conf.j2
+    dest: /etc/locale.conf
+    owner: root
+    group: root
+    mode: 0644
+    backup: yes
+
+### SSH SECURITY ###
+
+- name: 'Deploy template: /etc/ssh/sshd_config'
+  become: true
+  become_user: root
+  ansible.builtin.template:
+    src: templates/etc/sshd_config.j2
+    dest: /etc/ssh/sshd_config
+    owner: root
+    group: root
+    mode: 0644
+    backup: yes
+  notify:
+  - restart sshd
+
+- name: Copy sshutout configuration file
+  become: true
+  become_user: root
+  template:
+    src: templates/etc/sshutout.conf.j2
+    dest: /etc/sshutout.conf
+    owner: root
+    group: root
+    mode: 0640
+    backup: yes
+  notify:
+    - restart sshutout
+
+- name: Configure fail2ban filter
+  become: true
+  become_user: root
+  ansible.builtin.copy: src={{ item }} dest=/etc/fail2ban/filter.d/{{ item | basename }} owner=root group=root mode=0644 backup=yes
+  with_fileglob: ['{{ GAMASYSDIR }}/*.conf']
+  notify:
+    - restart fail2ban
+
+- name: Configure fail2ban jail
+  become: true
+  become_user: root
+  ansible.builtin.copy:
+    src: "{{ GAMASYSDIR }}/fail2ban.jail"
+    dest: /etc/fail2ban/jail.local
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - restart fail2ban
+
+- name: Configure fail2ban action
+  become: true
+  become_user: root
+  ansible.builtin.copy:
+    src: "{{ GAMASYSDIR }}/fail2ban.action"
+    dest: /etc/fail2ban/action.d/fail2ban.action
+    owner: root
+    group: root
+    mode: "0755"
+  notify:
+    - restart fail2ban
+
+- name: Install fail2ban action script
+  become: true
+  become_user: root
+  ansible.builtin.template:
+    src: "{{ GAMASYSDIR }}/gama-fail2ban-IP.j2"
+    dest: "{{ GAMALOCAL }}/gama-fail2ban-IP"
+    owner: root
+    group: root
+    mode: "0755"
+  notify:
+    - restart fail2ban
+
+#- name: "Check resolver"
+  #become: true
+  #become_user: root
+  #ansible.builtin.template:
+    #src: "{{ GAMAANSIBLEDIR }}/templates/etc/resolv.conf.j2"
+    #dest: "/etc/resolv.conf"
+    #owner: "{{ GAMAUSER }}"
+    #group: "{{ GAMAUSER }}"
+    #mode: 0644
+
+### FIREWALL ###
+- name: "Generate shorewall rules"
+  become: true
+  become_user: root
+  ansible.builtin.template:
+    src: "{{ item }}"
+    dest: "/etc/shorewall/{{ item | basename }}"
+    owner: "{{ GAMAUSER }}"
+    group: "{{ GAMAUSER }}"
+    mode: 0640
+    backup: yes
+  with_fileglob: [ '{{ GAMAANSIBLEDIR }}/templates/shorewall/*' ]
+  #notify:
+    #- restart shorewall
+
+### CONFORMITY ###
+- name: Ensure required directories under /usr/local are owned by "{{ GAMAUSER }}"
+  become: true
+  become_user: root
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ GAMAUSER }}"
+    group: "{{ GAMAUSER }}"
+    mode: "0755"
+  with_items:
+    - "{{ GAMALOCAL }}/etc"
+    - "{{ GAMALOCAL }}/bin"
+    - "{{ GAMALOCAL }}/sbin"
+    - "{{ GAMALOCAL }}/share"
+
+- name: 'Include role: system::gama-check-srv'
+  ansible.builtin.import_role:
+    name: system
+    tasks_from: gama-check-srv
+
+- name: Setup crontab for daily conformity check
+  become: true
+  become_user: root
+  ansible.builtin.cron:
+    name: gama-check-srv
+    minute: "{{ 59 | random(seed=inventory_hostname) }} "
+    hour: "04"
+    user: "{{ GAMAUSER }}"
+    job: "{{ GAMALOCAL }}/bin/gama-check-srv"
+    cron_file: gama-check-srv
+    state: present
+
+# TODO apt upd + cron
+# TODO postfix-client
+
+# NTP
+- name: Ensure /etc/ntp directory exists
+  become: true
+  become_user: root
+  file: 
+    path: /etc/ntp
+    recurse: no
+    state: directory
+    owner: root
+    group: root
+    mode: 0755
+
+- name: Check that ntp is configured
+  become: true
+  become_user: root
+  template: src={{item.src }} dest={{ item.dest }} owner=root group=root mode=0640 backup=yes
+  with_items:
+    - { src: '{{ GAMAANSIBLEDIR }}/templates/etc/ntp.conf.j2', dest: '/etc/ntp.conf' }
+  notify:
+    - restart ntpd
+
+### SERVICES ###
+- name: Start base services
+  become: true
+  become_user: root
+  ansible.builtin.systemd:
+    state: started
+    daemon_reload: true
+    enabled: true
+    name: "{{ item }}"
+  with_items: 
+    - crond
+    - fail2ban
+    - ntpd
+    - postfix
+    #- shorewall
+    - sshd
+    - sshutout

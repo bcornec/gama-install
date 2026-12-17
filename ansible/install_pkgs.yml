@@ -1,0 +1,61 @@
+- name: Ensure all required packages are installed and db updated
+  become: true
+  become_user: root
+  ansible.builtin.package:
+    name:
+      # For repo management
+      - curl
+      - gnupg2
+      # Server services and tools
+      - ansible
+      - bash-completion
+      - bind-utils
+      - bzip2
+      - cronie
+      - curl
+      - chkrootkit
+      - diffutils
+      - fail2ban
+      - inxi
+      - iotop
+      - git
+      - htop
+      - ldetect
+      - less
+      - lm_sensors
+      - locales-en
+      - locales-fr
+      - lsof
+      - lshw
+      - man
+      - mutt
+      - netcat-traditional
+      - net-tools
+      - numlock
+      - ntpsec
+      - openssh-clients
+      - pciutils
+      - perl-Data-Dumper
+      - perl-Proc-ProcessTable
+      - plocate
+      - postfix
+      - procmail
+      - python3-netaddr
+      - rsync
+      - screen
+      - shorewall
+      - sos
+      - sshutout
+      - strace
+      - tcpdump
+      - usbutils
+      - vim-enhanced
+      - wget
+      - xz
+      # For GAMA App
+      - python3-flask
+      - python3-requests
+      - python3-dotenv
+      - python3-gunicorn
+    state: present
+    update_cache: true
