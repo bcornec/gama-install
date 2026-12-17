@@ -21,7 +21,6 @@
       - iotop
       - git
       - htop
-      - ldetect
       - less
       - lm_sensors
       - locales-en
