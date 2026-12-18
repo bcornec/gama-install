@@ -22,8 +22,8 @@
       - git
       - htop
       - less
-      - locales-en
-      - locales-fr
+      - locales
+      - locales-all
       - lsof
       - lshw
       - man
