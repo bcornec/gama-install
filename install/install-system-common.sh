@@ -58,7 +58,7 @@ clean_clone_log $GAMAWEBBRANCH $GAMAWEBREPO
 clean_clone_log $GAMAINSBRANCH $GAMAINSREPO
 #
 # Install GAMA server - install scripts managed by the installer whatever system we install
-GAMAINSREPODIR=`echo "$GAMAINSREPO" | tr '/' '\n' | tail -1 | sed 's/\.git$//'`
+export GAMAINSREPODIR=`echo "$GAMAINSREPO" | tr '/' '\n' | tail -1 | sed 's/\.git$//'`
 # This is the installation directory where install scripts are located.
 export GAMAINSDIR="$HOME/$GAMAINSREPODIR/install"
 
