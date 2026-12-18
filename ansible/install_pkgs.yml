@@ -30,7 +30,6 @@
       - mutt
       - netcat-traditional
       - net-tools
-      - numlock
       - ntpsec
       - openssh-clients
       - pciutils
