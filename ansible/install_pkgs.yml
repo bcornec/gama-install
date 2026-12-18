@@ -45,7 +45,7 @@
       - strace
       - tcpdump
       - usbutils
-      - vim-enhanced
+      - vim-nox
       - wget
       - xz
       # For GAMA App
