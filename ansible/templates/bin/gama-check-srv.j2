@@ -23,6 +23,6 @@ cmd=(ansible-playbook)
 #git remote update
 #git rebase 
 # Play the role of this system
-CMD="$cmd -i inventory --limit $GAMAGROUP $GAMAANSPLAYOPT check_gama.yml"
+CMD="$cmd -i inventory --limit $GAMAGROUP $GAMAANSPLAYOPT gama.yml"
 echo "Executing $CMD"
 $CMD
