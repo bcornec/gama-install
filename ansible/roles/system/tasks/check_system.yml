@@ -302,7 +302,7 @@
     enabled: true
     name: "{{ item }}"
   with_items: 
-    - crond
+    - cronie
     - fail2ban
     - ntpd
     - postfix
