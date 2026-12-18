@@ -249,7 +249,7 @@
   become_user: root
   ansible.builtin.template:
     src: "{{ item }}"
-    dest: "{{ GAMALOCAL }}/{{ item | basename | regex_replace('\.j2$') }}"
+    dest: "{{ GAMALOCAL }}/{{ item | basename | regex_replace('.j2$') }}"
     owner: {{ GAMAUSER }}
     group: { GAMAUSER }}
     mode: "0755"
