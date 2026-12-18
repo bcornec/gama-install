@@ -41,7 +41,7 @@
       - screen
       - shorewall
       - sos
-      - sshutout
+      #- sshutout
       - strace
       - tcpdump
       - usbutils
