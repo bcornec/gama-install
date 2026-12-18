@@ -1,0 +1,13 @@
+---
+- name: Check for installed packages
+  ansible.builtin.import_tasks: "{{ GAMAANSIBLEDIR }}/install_pkgs.yml"
+
+- name: Enable gama services
+  become: true
+  become_user: root
+  ansible.builtin.systemd:
+    state: started
+    daemon_reload: true
+    enabled: true
+    name: "{{ item }}"
+  with_items: []
