@@ -108,29 +108,6 @@
     path: "{{ ansible_facts['env']['HOME'] }}/.profile"
     line: export EDITOR=vim
 
-### I18N ###
-- name: 'Deploy template: /etc/sysconfig/i18n'
-  become: true
-  become_user: root
-  ansible.builtin.template:
-    src: templates/sysconfig/i18n.j2
-    dest: /etc/sysconfig/i18n
-    owner: root
-    group: root
-    mode: 0644
-    backup: yes
-
-- name: 'Deploy template: /etc/locale.conf'
-  become: true
-  become_user: root
-  ansible.builtin.template:
-    src: templates/etc/locale.conf.j2
-    dest: /etc/locale.conf
-    owner: root
-    group: root
-    mode: 0644
-    backup: yes
-
 ### SSH SECURITY ###
 
 - name: 'Deploy template: /etc/ssh/sshd_config'
