@@ -47,7 +47,7 @@
       - usbutils
       - vim-nox
       - wget
-      - xz
+      - xz-utils
       # For GAMA App
       - python3-flask
       - python3-requests
