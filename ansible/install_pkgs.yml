@@ -31,7 +31,7 @@
       - netcat-traditional
       - net-tools
       - ntpsec
-      - openssh-clients
+      - openssh-client
       - pciutils
       - plocate
       - postfix
