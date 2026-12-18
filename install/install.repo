@@ -23,3 +23,6 @@ GAMAINSREPO="https://github.com/bcornec/gama-install.git"
 #
 GAMAWEBBRANCH="main"
 GAMAWEBREPO="https://github.com/bcornec/gama-web.git"
+#
+GAMAAPPBRANCH="main"
+GAMAAPPREPO="https://github.com/bcornec/HelloAsso-GAMA.git"

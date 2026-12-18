@@ -50,9 +50,11 @@ clean_clone_log() {
 
 # This is run as GAMAUSER user
 
-# Get content for GAMA server
 rm -rf .ssh
+# Get content for GAMA Web server
 clean_clone_log $GAMAWEBBRANCH $GAMAWEBREPO
+# Get content for GAMA App server
+clean_clone_log $GAMAAPPBRANCH $GAMAAPPREPO
 
 # We'll store in install dir the data we need whatever the type we're building
 clean_clone_log $GAMAINSBRANCH $GAMAINSREPO
