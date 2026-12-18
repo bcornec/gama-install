@@ -1,6 +1,6 @@
-### PACKAGES ###
-- name: Check for installed packages
-  ansible.builtin.import_tasks: "{{ GAMAANSIBLEDIR }}/install_pkgs.yml"
+---
+- name: Load variables generated at install time
+  ansible.builtin.include_vars: "{{ GAMALOCAL }}/etc/gama.yml"
 
 ### SYSTEM LIMITS ###
 - name: Ensure correct nproc soft limits
@@ -55,7 +55,7 @@
     - { key: "vm.max_map_count", value: "600000" }
 
 - name: Ensure limits are correct for "{{ GAMAUSER }}" account
-  lineinfile:
+  ansible.builtin.lineinfile:
     path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
     line: "{{ item }}"
   with_items:
@@ -88,12 +88,23 @@
   ansible.builtin.copy:
     src: /etc/skel/.bash_profile
     dest: "{{ ansible_facts['env']['HOME'] }}/.profile"
+    owner: "{{ GAMAUSER }}"
+    group: "{{ GAMAUSER }}"
+    mode: "0600"
   when:
     - profile_path.rc != 0
 
+- name: Setup logind.conf
+  become: true
+  become_user: root
+  ansible.builtin.lineinfile:
+    path: /etc/systemd/logind.conf
+    line: UserTasksMax=100000
+    state: present
+
 ### EDITOR ###
 - name: Ensure vim is the default EDITOR
-  lineinfile:
+  ansible.builtin.lineinfile:
     path: "{{ ansible_facts['env']['HOME'] }}/.profile"
     line: export EDITOR=vim
 
@@ -233,10 +244,41 @@
     - "{{ GAMALOCAL }}/sbin"
     - "{{ GAMALOCAL }}/share"
 
+- name: Install GAMA utility scripts
+  become: true
+  become_user: root
+  ansible.builtin.template:
+    src: "{{ item }}"
+    dest: "{{ GAMALOCAL }}/{{ item | basename | regex_replace('\.j2$') }}"
+    owner: {{ GAMAUSER }}
+    group: { GAMAUSER }}
+    mode: "0755"
+  with_fileglob: ['{{ GAMASYSDIR }}/gama*.j2', '{{ GAMASYSDIR }}/gama-upd*']
+
 - name: 'Include role: system::gama-check-srv'
   ansible.builtin.import_role:
     name: system
     tasks_from: gama-check-srv
+
+- name: Install the pkg update script
+  become: true
+  become_user: root
+  ansible.builtin.file:
+    src: "{{ GAMALOCAL }}/gama-upd.{{ ansible_pkg_mgr }}"
+    dest: "{{ GAMALOCAL }}/gama-upd"
+    state: link
+
+- name: Setup crontab for daily pkg security update
+  become: true
+  become_user: root
+  ansible.builtin.cron:
+    name: gama-upd
+    minute: "{{ 59 | random(seed=inventory_hostname) }} "
+    hour: "03"
+    user: root
+    job: "{{ GAMALOCAL }}/gama-upd"
+    cron_file: gama-upd
+    state: present
 
 - name: Setup crontab for daily conformity check
   become: true
@@ -250,7 +292,6 @@
     cron_file: gama-check-srv
     state: present
 
-# TODO apt upd + cron
 # TODO postfix-client
 
 # NTP
@@ -291,3 +332,12 @@
     #- shorewall
     - sshd
     #- sshutout
+
+- name: Copy GAMA service file as ansible template for variable expansion
+  become: true
+  become_user: root
+  ansible.builtin.template:
+    src: "{{ item }}"
+    dest: /etc/systemd/system/{{ item | basename | regex_replace('\.j2$') }}
+    mode: "0644"
+  with_fileglob: ['{{ GAMASYSDIR }}//gama-*.service.j2']

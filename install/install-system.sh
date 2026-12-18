@@ -24,7 +24,7 @@ GAMASCRIPTDIR="$PGAMAINSDIR/scripts"
 GAMASYSDIR="$PGAMAINSDIR/sys"
 GAMAANSIBLEDIR=$PGAMAINSDIR/ansible
 
-# This is where mageia.sh will be stored
+# This is where gama.sh will be stored
 GAMALOCAL=`ansible-inventory -i $GAMAANSIBLEDIR/inventory --host $GAMAGROUP --playbook-dir $GAMAANSIBLEDIR | jq ".GAMALOCAL" | sed 's/"//g'`
 # We need to be able to create files there
 sudo chown $GAMAUSER $GAMALOCAL/{etc,bin,sbin,share}
@@ -77,15 +77,15 @@ cd $GAMAANSIBLEDIR
 
 # Declares shell variables as ansible variables as well
 # then they can be used in playbooks
-export GAMAANSPLAYOPT="-e GAMAGROUP=$GAMAGROUP -e GAMAUSER=$GAMAUSER -e GAMAWEBDIR=$GAMAWEBDIR -e GAMAANSIBLEDIR=$GAMAANSIBLEDIR -e GAMASCRIPTDIR=$GAMASCRIPTDIR -e GAMASYSDIR=$GAMASYSDIR -e GAMAINSDIR=$GAMAINSDIR -e @$GAMAANSIBLEDIR/group_vars/all.yml"
+export GAMAANSPLAYOPT="-e GAMAGROUP=$GAMAGROUP -e GAMAUSER=$GAMAUSER -e GAMAWEBDIR=$GAMAWEBDIR -e GAMAANSIBLEDIR=$GAMAANSIBLEDIR -e GAMASCRIPTDIR=$GAMASCRIPTDIR -e GAMASYSDIR=$GAMASYSDIR -e GAMAINSDIR=$GAMAINSDIR -e GAMALOCAL=$GAMALOCAL -e @$GAMAANSIBLEDIR/group_vars/all.yml"
 
-cat >> $GAMALOCAL/bin/mageia.sh << EOF
+cat >> $GAMALOCAL/bin/gama.sh << EOF
 export GAMAANSPLAYOPT="$GAMAANSPLAYOPT"
 EOF
 
 cd $GAMAANSIBLEDIR
 # Prepare variables for ansible
-cat > $GAMALOCAL/etc/mageia.yml << EOF
+cat > $GAMALOCAL/etc/gama.yml << EOF
 # Generated at install
 # Please do not modify directly without knowing what you do
 GAMAUSER: $GAMAUSER
@@ -123,7 +123,7 @@ ansible-galaxy collection install ansible.posix
 
 if [ -f $GAMAANSIBLEDIR/group_vars/all.yml ]; then
     # Given as an example in the generated file so admin can adapt
-    perl -p -e 's|^|#|' $GAMAANSIBLEDIR/group_vars/all.yml >> $GAMALOCAL/etc/mageia.yml
+    perl -p -e 's|^|#|' $GAMAANSIBLEDIR/group_vars/all.yml >> $GAMALOCAL/etc/gama.yml
 fi
 
 # Automatic Installation script for the system 

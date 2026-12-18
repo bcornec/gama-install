@@ -2,10 +2,11 @@
   become: true
   become_user: root
   ansible.builtin.package:
-    name:
+    pkg:
       # For repo management
       - curl
       - gnupg2
+      - ca-certificates
       # Server services and tools
       - ansible
       - apt-file
@@ -19,6 +20,7 @@
       - fail2ban
       - inxi
       - iotop
+      - iputils-ping
       - git
       - htop
       - less
@@ -44,14 +46,25 @@
       #- sshutout
       - strace
       - tcpdump
+      - unzip
       - usbutils
       - vim-nox
       - wget
       - xz-utils
+      - yq
       # For GAMA App
-      - python3-flask
-      - python3-requests
       - python3-dotenv
+      - python3-flask
       - python3-gunicorn
+      - python3-requests
+      - python3-venv
     state: present
     update_cache: true
+
+- name: Ensure all unwanted common base packages are uninstalled
+  become: true
+  become_user: root
+  ansible.builtin.package:
+    pkg:
+      - systemd-timesyncd
+    state: absent
