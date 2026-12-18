@@ -1,0 +1,5 @@
+---
+- name: 'Use playbook check_gama'
+  ansible.builtin.import_role:
+    name: gama
+    tasks_from: check_gama

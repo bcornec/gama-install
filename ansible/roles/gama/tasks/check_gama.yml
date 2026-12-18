@@ -1,0 +1,8 @@
+---
+- hosts: "{{ GAMAGROUP }}"
+  gather_facts: true
+  handlers:
+  - import_tasks: "{{ GAMAANSIBLEDIR }}/handlers.yml"
+  roles:
+  - system
+  - gama
