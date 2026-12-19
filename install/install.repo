@@ -25,4 +25,4 @@ GAMAWEBBRANCH="main"
 GAMAWEBREPO="https://github.com/bcornec/gama-web.git"
 #
 GAMAAPPBRANCH="main"
-GAMAAPPREPO="git@github.com:bcornec/HelloAsso-GAMA.git"
+GAMAAPPREPO="git@github-gama:bcornec/HelloAsso-GAMA.git"
