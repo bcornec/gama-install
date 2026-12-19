@@ -93,11 +93,14 @@ fi
 cat > .ssh/config << EOF
 Host github-gama
     HostName github.com
+    HostKeyAlias github.com
     User git
     IdentityFile ~/.ssh/gama_deploy
     IdentitiesOnly yes
 EOF
 # Authorize now we have the dploy key
+ssh-keyscan -t ed25519 github.com >> .ssh/known_hosts
+ssh-keygen -lf ~/.ssh/known_hosts
 ssh -T git@github-gama 
 
 # Get content for GAMA App server
