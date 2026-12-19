@@ -101,7 +101,7 @@ EOF
 # Authorize now we have the dploy key
 ssh-keyscan -t ed25519 github.com >> .ssh/known_hosts
 ssh-keygen -lf ~/.ssh/known_hosts
-ssh -T git@github-gama 
+ssh -T git@github-gama || [ $? -eq 1 ]
 
 # Get content for GAMA App server
 clean_clone_log $GAMAAPPBRANCH $GAMAAPPREPO
