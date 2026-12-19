@@ -13,7 +13,7 @@ clean_clone_log() {
 		BRANCH=$1
 		shift
 		REPODIR=`echo "$*" | tr ' ' '\n' | tail -1`
-		res=`echo $REPODIR | { grep "://" || true; }`
+		res=`echo $REPODIR | { grep -E "://|git@" || true; }`
 		if [ _"$res" != _"" ]; then
 			# REPODIR points to URL not dir
 			# dir is then computed automatically
