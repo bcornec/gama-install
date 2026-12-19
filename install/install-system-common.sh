@@ -49,12 +49,10 @@ clean_clone_log() {
 }
 
 # This is run as GAMAUSER user
+rm -rf .ssh 
 
-rm -rf .ssh
 # Get content for GAMA Web server
 clean_clone_log $GAMAWEBBRANCH $GAMAWEBREPO
-# Get content for GAMA App server
-clean_clone_log $GAMAAPPBRANCH $GAMAAPPREPO
 
 # We'll store in install dir the data we need whatever the type we're building
 clean_clone_log $GAMAINSBRANCH $GAMAINSREPO
@@ -73,6 +71,9 @@ if [ $GAMAGENKEYS -eq 0 ] && [ -f "$GAMATMPDIR/id_rsa" ]; then
 	cp $GAMATMPDIR/[a-z]* .ssh
 	chmod 644 .ssh/*
 	chmod 600 .ssh/id_rsa
+	if [ -f .ssh/gama_deploy ]; then
+	    chmod 600 .ssh/gama_deploy
+	fi
 	if [ -f .ssh/authorized_keys ]; then
 		chmod 600 .ssh/authorized_keys
 	fi
@@ -83,8 +84,25 @@ else
 	install -m 0600 $HOME/$GAMAINSREPODIR/skel/.ssh/authorized_keys .ssh/
 	cat $HOME/.ssh/id_rsa.pub >> $HOME/.ssh/authorized_keys
 fi
-# temp dir remove in caller by root to avoid issues
 
-# Change default passwd for vagrant and root
+if [ ! -f .ssh/gama_deploy ]; then
+    echo "To initialize ssh keys correctly, you have to run the installer twice"
+    exit -1
+fi
+# Prepare the deploy key for private repo
+cat > .ssh/config << EOF
+Host github-gama
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/gama_deploy
+    IdentitiesOnly yes
+EOF
+# Authorize now we have the dploy key
+ssh -T git@github-gama 
+
+# Get content for GAMA App server
+clean_clone_log $GAMAAPPBRANCH $GAMAAPPREPO
+
+# temp dir removed in caller by root to avoid issues
 
 $GAMAINSDIR/install-system.sh

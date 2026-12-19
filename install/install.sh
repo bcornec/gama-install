@@ -182,6 +182,10 @@ if grep -qE "^$GAMAUSER:" /etc/passwd; then
             echo "Copying existing SSH keys for $GAMAUSER in $GAMATMPDIR"
             cp -a $GAMAHDIR/.ssh/[a-z]* $GAMATMPDIR
         fi
+	# Prepare dploy key
+	if [ -f $HDIR/.ssh/gama_deploy ]; then
+	    cp $HDIR/.ssh/gama_deploy $GAMATMPDIR
+	fi
         chown -R $GAMAUSER $GAMATMPDIR
     fi
     userdel -f -r $GAMAUSER
