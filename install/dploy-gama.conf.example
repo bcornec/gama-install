@@ -1,0 +1,27 @@
+# Example configuration for dploy-gama.sh
+# Copy it as dploy-gama.conf (next to the script) or ~/.config/gama/dploy.conf and adapt.
+# Do NOT commit your real dploy-gama.conf if it holds private paths.
+
+# Target
+GAMADPL_SRV=gama                    # ssh alias or host
+#GAMADPL_SSHOPTS="-o Port=2222 -i $HOME/.ssh/id_ed25519"   # valid for ssh AND scp
+#GAMADPL_TTY=1                      # if sudo asks for a password
+
+# Installation
+GAMADPL_GROUP=production
+GAMADPL_WEB=ftp.cluster121.hosting.ovh.net
+#GAMADPL_USER=gamadmin
+GAMADPL_DOMAIN=gama.assoc-gama.fr
+#GAMADPL_KEYS=1                     # regenerate the admin ssh keys
+#GAMADPL_INSECURE=1                 # self-signed certificates
+# Any variable of ansible/group_vars/all.yml (VAR=VALUE, no spaces)
+GAMADPL_EXTRAVARS=(GAMAMAIL=contact@assoc-gama.fr GAMAREBOOT=true GAMAREBOOTUSER=false)
+
+# Sources and secrets
+#GAMADPL_REPO=https://github.com/bcornec/gama-install.git
+#GAMADPL_BRANCH=main
+#GAMADPL_APPBRANCH=main
+#GAMADPL_WEBBRANCH=main
+#GAMADPL_PRIV=$HOME/prj/gama-install/install/install.priv
+GAMADPL_KEY=$HOME/.ssh/gama_deploy
+GAMADPL_ENV=$HOME/prj/HelloAsso-GAMA/.env
