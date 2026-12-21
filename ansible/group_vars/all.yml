@@ -7,3 +7,11 @@ GAMAMAIL: "contact@assoc-gama.fr"        # destinataire des rapports ; "" pour d
 GAMAMAILERR: true        # true : mail seulement en cas d'erreur
 GAMAREBOOT: true                    # redémarrage automatique si un paquet l'exige
 GAMAREBOOTUSER: false        # false : pas de redémarrage si quelqu'un est connecté
+# Public DNS name served by Caddy (HTTPS certificate obtained automatically)
+GAMADOMAIN: gama.assoc-gama.fr
+# gunicorn: local port of the app (Caddy forwards to it), workers, threads, timeout (s)
+# Keep GAMAWORKERS at 1: the HelloAsso cache and the failed-login counter live in memory
+GAMAAPPPORT: 8000
+GAMAWORKERS: 1
+GAMATHREADS: 4
+GAMATIMEOUT: 120

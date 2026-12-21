@@ -9,7 +9,7 @@ GAMAWEBPORT=443
 GAMAWEBPROTO="https"
 
 usage() {
-    echo "install.sh [-h][-g groupname][-w gamaweb[:gamawebport[:gamawebproto]]][-u user][-k][-c]"
+    echo "install.sh [-h][-g groupname][-w gamaweb[:gamawebport[:gamawebproto]]][-u user][-d domain][-e VAR=VALUE]...[-k][-c]"
     echo " "
     echo "where:"
     echo "-w gamaweb   is the FQDN of the GAMA Web server"
@@ -38,6 +38,14 @@ usage() {
     echo "             example: mygamadmin "
     echo "             if empty using gamadmin               "
     echo " "
+    echo "-d domain    is the public DNS name served by Caddy (HTTPS)"
+    echo "             example: gama.example.org "
+    echo "             if empty using GAMADOMAIN of ansible/group_vars/all.yml"
+    echo " "
+    echo "-e VAR=VALUE sets any ansible variable of ansible/group_vars/all.yml"
+    echo "             (can be repeated, value without spaces)"
+    echo "             example: -e GAMAMAIL=admin@example.org -e GAMAREBOOT=false"
+    echo " "
     echo " "
     echo "Example:"
     echo "  ./install.sh -g test -u gamamgr"
@@ -52,8 +60,10 @@ w=""
 k=""
 GAMAGENKEYS=0
 GAMAINSECURE=0
+GAMADOMAIN=""
+GAMAEXTRAVARS=""
 
-while getopts "w:g:u:hkc" option; do
+while getopts "w:g:u:d:e:hkc" option; do
     case "${option}" in
         g)
             g=${OPTARG}
@@ -63,6 +73,16 @@ while getopts "w:g:u:hkc" option; do
             ;;
         u)
             u=${OPTARG}
+            ;;
+        d)
+            GAMADOMAIN=${OPTARG}
+            ;;
+        e)
+            if ! echo "${OPTARG}" | grep -qE '^[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*$'; then
+                echo "Invalid -e argument '${OPTARG}' (expected VAR=VALUE without spaces)"
+                exit 1
+            fi
+            GAMAEXTRAVARS="$GAMAEXTRAVARS -e ${OPTARG}"
             ;;
         k)
             GAMAGENKEYS=1
@@ -105,7 +125,7 @@ if [ ! -z "${g}" ]; then
 else
     GAMAGROUP="production"
 fi
-export GAMAGROUP GAMAWEBFQDN GAMAWEBPORT GAMAWEBPROTO
+export GAMAGROUP GAMAWEBFQDN GAMAWEBPORT GAMAWEBPROTO GAMADOMAIN GAMAEXTRAVARS
 
 export GAMADISTRIB=`grep -E '^ID=' /etc/os-release | cut -d= -f2 | sed 's/"//g'`-`grep -E '^VERSION_ID=' /etc/os-release | cut -d= -f2 | sed 's/"//g'`
 # Only meaningful for Ubuntu
@@ -114,6 +134,8 @@ echo "Installing a GAMA server environment"
 echo "Using groupname $GAMAGROUP"
 echo "Using GAMA user $GAMAUSER"
 echo "Using Web $GAMAWEBFQDN on port $GAMAWEBPORT proto $GAMAWEBPROTO"
+echo "Using domain ${GAMADOMAIN:-<default from group_vars>}"
+echo "Extra ansible vars:${GAMAEXTRAVARS:- none}"
 
 SUDOUSR=${SUDO_USER:-}
 # Needs to be root
@@ -259,7 +281,7 @@ chmod o+x $HDIR
 # Now drop priviledges
 # Call the common install script to finish install
 echo "Installing common remaining stuff as $GAMAUSER"
-su - $GAMAUSER -w GAMAGROUP,GAMAWEBFQDN,GAMADISTRIB,GAMADISTRIBNAME,GAMAUSER,GAMAWEBREPO,GAMAINSREPO,GAMAAPPREPO,GAMAWEBBRANCH,GAMAINSBRANCH,GAMAAPPBRANCH,GAMAGENKEYS,GAMAINSECURE,GAMATMPDIR,GAMAWEBPORT,GAMAWEBPROTO,GAMABACKUPDIR,GAMAHDIR -c "$EXEPATH/install-system.sh"
+su - $GAMAUSER -w GAMAGROUP,GAMAWEBFQDN,GAMADISTRIB,GAMADISTRIBNAME,GAMAUSER,GAMAWEBREPO,GAMAINSREPO,GAMAAPPREPO,GAMAWEBBRANCH,GAMAINSBRANCH,GAMAAPPBRANCH,GAMAGENKEYS,GAMAINSECURE,GAMATMPDIR,GAMAWEBPORT,GAMAWEBPROTO,GAMABACKUPDIR,GAMAHDIR,GAMADOMAIN,GAMAEXTRAVARS -c "$EXEPATH/install-system.sh"
 
 echo "Setting up original rights for $GAMAHDIR with $BKPSTAT"
 chmod $BKPSTAT $GAMAHDIR

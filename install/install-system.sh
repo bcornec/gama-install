@@ -200,6 +200,14 @@ cd $GAMAANSIBLEDIR
 # then they can be used in playbooks
 export GAMAANSPLAYOPT="-e GAMAGROUP=$GAMAGROUP -e GAMAUSER=$GAMAUSER -e GAMAWEBDIR=$GAMAWEBDIR -e GAMAANSIBLEDIR=$GAMAANSIBLEDIR -e GAMASCRIPTDIR=$GAMASCRIPTDIR -e GAMASYSDIR=$GAMASYSDIR -e GAMAINSDIR=$GAMAINSDIR -e GAMALOCAL=$GAMALOCAL -e @$GAMAANSIBLEDIR/group_vars/all.yml"
 
+# Values given on the install.sh command line (-d, -e) come last, so they override group_vars/all.yml
+if [ -n "${GAMADOMAIN:-}" ]; then
+    GAMAANSPLAYOPT="$GAMAANSPLAYOPT -e GAMADOMAIN=$GAMADOMAIN"
+fi
+if [ -n "${GAMAEXTRAVARS:-}" ]; then
+    GAMAANSPLAYOPT="$GAMAANSPLAYOPT $GAMAEXTRAVARS"
+fi
+
 cat >> $GAMALOCAL/bin/gama.sh << EOF
 export GAMAANSPLAYOPT="$GAMAANSPLAYOPT"
 EOF
@@ -250,7 +258,6 @@ fi
 # Automatic Installation script for the system 
 CMD="ansible-playbook -i inventory --limit $GAMAGROUP $GAMAANSPLAYOPT install_gama.yml"
 echo "Executing $CMD"
-$CMD
 if ! $CMD; then
     echo "Install had errors exiting before launching startup"
     exit -1

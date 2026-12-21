@@ -112,7 +112,7 @@ X11Forwarding yes
 #Banner none
 
 # override default of no subsystems
-Subsystem	sftp	/usr/libexec/openssh/sftp-server
+Subsystem	sftp	{{ '/usr/lib/openssh/sftp-server' if ansible_facts['os_family'] == 'Debian' else '/usr/libexec/openssh/sftp-server' }}
 
 # Example of overriding settings on a per-user basis
 #Match User anoncvs
