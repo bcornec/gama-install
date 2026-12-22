@@ -23,5 +23,5 @@ ACCEPT net fw tcp ssh,http,https -
 ACCEPT net fw icmp 8,13 -
 
 # Outgoing traffic allowed
-ACCEPT fw net tcp ssh,http,https,domain,ntp -
+ACCEPT fw net tcp ssh,http,https,domain -
 ACCEPT fw net udp domain,ntp -
