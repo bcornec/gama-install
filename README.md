@@ -320,7 +320,6 @@ Journaux d'installation : `~/.gamainstall/install.log` (dernier passage) et
 
 - L'installation **supprime et recrée** l'utilisateur d'administration : à utiliser sur un serveur dédié.
 - `install.sh` traite `-d` et `-e` sans espace dans les valeurs ; fail2ban et shorewall ne sont pas encore paramétrables par variables (fichiers à modifier directement).
-- **shorewall** : paquet installé et règles déposées, mais le service n'est pas activé par défaut.
 - **Courrier** : `postfix` est installé mais le relais sortant n'est pas configuré par ce dépôt
   (tâche « postfix-client » à faire) ; les rapports de mises à jour en dépendent.
 - Les scripts de sauvegarde et de restauration de la base (`sys/gama-backup-db.sh.j2`,
