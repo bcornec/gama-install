@@ -104,8 +104,13 @@ Host github-gama
 EOF
 
 # Authorize now we have the dploy key
-ssh-keyscan -t ed25519 github.com >> .ssh/known_hosts
-ssh-keygen -lf ~/.ssh/known_hosts
+# The GitHub host key is added only once (known_hosts is preserved with the ssh keys)
+touch .ssh/known_hosts
+chmod 644 .ssh/known_hosts
+if ! ssh-keygen -F github.com -f .ssh/known_hosts > /dev/null 2>&1; then
+    ssh-keyscan -t ed25519 github.com >> .ssh/known_hosts
+fi
+ssh-keygen -lf .ssh/known_hosts -F github.com
 ssh -T git@github-gama || [ $? -eq 1 ]
 
 
