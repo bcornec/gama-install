@@ -202,8 +202,8 @@
     mode: 0640
     backup: yes
   with_fileglob: [ '{{ GAMAANSIBLEDIR }}/templates/shorewall/*' ]
-  #notify:
-    #- restart shorewall
+  notify:
+    - restart shorewall
 
 ### CONFORMITY ###
 - name: Ensure required directories under /usr/local are owned by "{{ GAMAUSER }}"
@@ -328,7 +328,7 @@
     - fail2ban
     - ntpd
     - postfix
-    #- shorewall
+    - shorewall
     - sshd
     #- sshutout
 
