@@ -1,0 +1,20 @@
+---
+# dns_role (primary ou secondary) vient de l'inventaire : pas de valeur par defaut.
+dns_ip: 139.99.96.16
+dns_maison: 82.66.171.3
+
+# primary : zones lues dans roles/dns/files/db.<zone> (produites par prepare-zones.sh)
+dns_zones_primary:
+  - musique-ancienne.org
+  - hyper-linux.org
+
+# secondary : zones transferees depuis la maison
+dns_zones_secondary:
+  - musique-ancienne.org
+  - hyper-linux.org
+  - project-builder.org
+
+# Source des transferts d'afraid.org (documentation FreeDNS)
+dns_transfer:
+  - 69.65.50.192
+  - "2001:1850:1:5:800::6b"

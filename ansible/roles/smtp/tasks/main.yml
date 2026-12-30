@@ -1,0 +1,88 @@
+---
+- name: Lire la configuration actuelle
+  become: true
+  become_user: root
+  ansible.builtin.command: "postconf -xh {{ item }}"
+  loop: [relay_domains, mydestination, virtual_mailbox_domains, virtual_alias_domains, inet_interfaces]
+  register: actuel
+  changed_when: false
+  check_mode: false
+
+- name: Refuser d'ecraser une configuration existante
+  ansible.builtin.assert:
+    that:
+      - v.relay_domains in ['', v.mydestination] or 'musique-ancienne.org' in v.relay_domains
+      - locaux | intersect(mx_domaines) | length == 0
+      - v.inet_interfaces not in ['loopback-only', 'localhost', '127.0.0.1']
+    fail_msg: "Conflit, rien n'a ete modifie : {{ v }}"
+    quiet: true
+  vars:
+    v: "{{ dict(actuel.results | map(attribute='item') | zip(actuel.results | map(attribute='stdout'))) }}"
+    locaux: "{{ (v.mydestination ~ ' ' ~ v.virtual_mailbox_domains ~ ' ' ~ v.virtual_alias_domains) | replace(',', ' ') | split }}"
+
+- name: Adresses acceptees
+  become: true
+  become_user: root
+  ansible.builtin.template:
+    src: templates/etc/relay_recipients.j2
+    dest: /etc/postfix/relay_recipients
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - reload postfix
+
+- name: Lire les parametres a gerer
+  become: true
+  become_user: root
+  ansible.builtin.command: "postconf -h {{ item.key }}"
+  loop: "{{ mx_parametres | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  register: params
+  changed_when: false
+  check_mode: false
+
+- name: Sauvegarder main.cf avant la premiere modification
+  become: true
+  become_user: root
+  ansible.builtin.copy:
+    src: /etc/postfix/main.cf
+    dest: /etc/postfix/main.cf.avant-secours
+    remote_src: true
+    force: false
+    mode: preserve
+
+- name: Regler les parametres
+  become: true
+  become_user: root
+  ansible.builtin.command:
+    argv: [postconf, -e, "{{ item.item.key }}={{ item.item.value }}"]
+  loop: "{{ params.results }}"
+  loop_control:
+    label: "{{ item.item.key }} : {{ item.stdout }} -> {{ item.item.value }}"
+  when: item.stdout != item.item.value
+  changed_when: true
+  notify:
+    - reload postfix
+
+- name: Verifier la configuration
+  become: true
+  become_user: root
+  ansible.builtin.command: postfix check
+  changed_when: false
+
+- name: Appliquer maintenant
+  ansible.builtin.meta: flush_handlers
+
+- name: Lire la politique de relais
+  become: true
+  become_user: root
+  ansible.builtin.command: postconf -n mynetworks smtpd_relay_restrictions smtpd_recipient_restrictions
+  register: relais
+  changed_when: false
+  check_mode: false
+
+- name: Afficher la politique de relais (a relire)
+  ansible.builtin.debug:
+    var: relais.stdout_lines

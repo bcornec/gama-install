@@ -1,0 +1,9 @@
+# {{ ansible_managed }}
+{% for d in mx_domaines_aliases %}
+{% for a in mx_aliases.split() | unique %}
+{{ (a ~ '@' ~ d) | lower }} OK
+{% endfor %}
+{% endfor %}
+{% for a in mx_adresses %}
+{{ a | lower }} OK
+{% endfor %}

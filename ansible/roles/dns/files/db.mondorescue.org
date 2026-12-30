@@ -1,0 +1,29 @@
+$TTL 14400
+@               IN      SOA     ns.hyper-linux.org. hostmaster.hyper-linux.org. ( 
+					2026123050	; serial
+					21600 		; refresh
+					3600 		; retry
+					1209600 	; expire
+					14400 )	; minimum
+; name servers
+                IN      NS      ns.hyper-linux.org.
+                IN      NS      gama.assoc-gama.fr.
+                IN      NS      ns2.afraid.org.
+; zone address
+				IN		A		82.66.171.3
+; mail server
+				IN		MX		5 smtp.hyper-linux.org.
+				IN		MX		20 gama.assoc-gama.fr.
+;				IN		MX		10 smtp.linux-arena.net.
+				IN		TXT		"v=spf1 a ptr -all"
+				IN		TXT		"google-site-verification=17KVKlylFjBGFQjV9j5u2RxXn2g2ysc4YKExED2ftGQ"
+
+ns			IN	A	82.66.171.3
+www			IN	A	82.66.171.3
+trac		IN	A	82.66.171.3
+oldwww		IN	A	82.66.171.3
+www1		IN	A	82.66.171.3
+ftp			IN	A	82.66.171.3
+rsync		IN	A	82.66.171.3
+svn			IN	A	82.66.171.3
+smtp		IN	A	82.66.171.3

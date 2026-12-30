@@ -1,0 +1,36 @@
+$TTL 14400
+@               IN      SOA     ns.musique-ancienne.org. hostmaster.musique-ancienne.org. ( 
+					2026123050	; serial
+					21600 		; refresh
+					3600 		; retry
+					1209600 	; expire
+					14400 )	; minimum
+; name servers
+                		IN		NS		ns.musique-ancienne.org.
+				IN		A		82.66.171.3
+				IN		NS		ns2.afraid.org.
+; mail sever
+				IN		MX		5 smtp.musique-ancienne.org.
+				IN		MX		20 gama.assoc-gama.fr.
+				IN		TXT		"v=spf1 a mx a:enterprise.frmug.org a:ml.hyper-linux.org ip4:82.66.171.3 ~all"
+				IN	TXT	"google-site-verification=AY33LoQZSdnKwp4H5zopLrHQWvn06qTC4BlFnln4wG4"
+smtp			IN		TXT		"v=spf1 a mx a:enterprise.frmug.org a:ml.hyper-linux.org ip4:82.66.171.3 ~all"
+_dmarc			IN      TXT     "v=DMARC1; p=reject; rua=mailto:bruno@musique-ancienne.org; ruf=mailto:bruno@musique-ancienne.org; fo=1;"
+_dmarc.smtp		IN      TXT     "v=DMARC1; p=reject; rua=mailto:bruno@musique-ancienne.org; ruf=mailto:bruno@musique-ancienne.org; fo=1;"
+				IN		TXT		"google-site-verification=AY33LoQZSdnKwp4H5zopLrHQWvn06qTC4BlFnln4wG4"
+email._domainkey.musique-ancienne.org. 14400 IN	TXT "v=DKIM1; h=sha256; k=rsa; " "p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5ixHW3z0mSxDh8MW0LNhC2otAZ2boIkDNNVwqYUA0cPQDmbQyDPpmx/EdDSs7ePA70FthjOJKAJw1EePZKlkS7FEyH4lGsGlENurhsS9w35R9LKWbu72fHgw2096J23uw2ub7uLnhdQ3SvJQYSIe2O2dBXiA05/+3BOJSVmGmtnIwtxpmJoLJhk7/mciCOHaTZg78eKoBWG/0I" "75EQkas9C+Dsj/GLPpefPWzfRQt4Ls0ZGrAz/Wl4VgPKHyIjCGgqizptNVZeYrYUi2WBOjt4nUi71vHPKY+ELKyl6DM6eKxVpXp7dlSJmdUlJGoEnQ2SNpHBzGZsYhFOJpodchgwIDAQAB"
+
+ns			IN	A	139.99.96.16
+www			IN	A	82.66.171.3
+ftp			IN	A	82.66.171.3
+smtp		IN	A	82.66.171.3
+freedb		IN	A	82.66.171.3
+news		IN	A	82.66.171.3
+; Académie de Musique Sacrée en Pays d'Etampes
+amsrepe		IN	A	82.66.171.3
+sergedelmas	IN	A	82.66.171.3
+josquin		IN	A	82.66.171.3
+viatriplex	IN	A	82.66.171.3
+photos		IN	A	82.66.171.3
+ahnonymus		IN	A	82.66.171.3
+dvd			IN	A	82.66.171.3

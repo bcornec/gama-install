@@ -1,0 +1,7 @@
+---
+- name: restart named
+  become: true
+  become_user: root
+  ansible.builtin.service:
+    name: named
+    state: restarted

@@ -1,0 +1,18 @@
+acl secondaires { {{ dns_transfer | join('; ') }}; };
+{% for z in dns_zones %}
+zone "{{ z }}" {
+    allow-query { any; };
+{% if dns_role == 'primary' %}
+    type master;
+    file "/etc/bind/db.{{ z }}";
+    allow-transfer { secondaires; };
+    notify yes;
+{% else %}
+    type slave;
+    masters { {{ dns_maison }}; };
+    file "/var/cache/bind/db.{{ z }}";
+    allow-transfer { none; };
+    notify no;
+{% endif %}
+};
+{% endfor %}

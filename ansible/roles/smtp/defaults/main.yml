@@ -1,0 +1,40 @@
+---
+mx_primaire: 82.66.171.3
+
+# Domaines dont le mail est garde puis livre a mx_primaire
+mx_domaines:
+  - musique-ancienne.org
+  - hyper-linux.org
+  - ml.hyper-linux.org
+  - srs.hyper-linux.org
+
+# Noms acceptes dans chacun de ces domaines (roles/smtp/files/server_int/aliases)
+mx_domaines_aliases:
+  - musique-ancienne.org
+  - hyper-linux.org
+mx_aliases: >-
+  postmaster hostmaster abuse noc security webmaster mailer-daemon root admin info marketing sales
+  support www news usenet newsmaster ftp mail staff office all tech ops
+  bruno fcola fcola-auto fcola-rqst fraa-moderateurs fr-rec-arts-annonces fraa modappbot-request
+  modappbot fur claude.cornec bcornec bruno.cornec bea beatrice.cornec segolene.cornec scoubi94
+  gentiane94 danahee josquin.cornec melisande.cornec etoile-du-desert cornec ccornec m2w todd dg
+  emfaq www-mail-fr www-mail-en rme-mail-fr rme-mail-en jc academie martine blague hugo.rabson
+  hugo mondo mondorescue marc parents epoustouflant appart piano flute nous5 testadiferro
+  amicusmeus assoc viatriplex variations freedb-submit flosscon flossita freedb osem sponsor
+  bruno+pea-pme rene damien ca bureau hpecftc contact gama gama-bureau gama-ca administratif
+  mageia-hetzner crt-frejus cs-frejus ctr-frejus vs-frejus sfl wod
+
+# Adresses completes supplementaires ("@domaine" accepte tout le domaine).
+# Les comptes Unix absents du fichier aliases sont a ajouter ici.
+# Une adresse absente recoit une erreur temporaire (450) : l'expediteur reessaie.
+mx_adresses:
+  - "@ml.hyper-linux.org"
+  - "@srs.hyper-linux.org"
+
+mx_parametres:
+  relay_domains: "{{ mx_domaines | join(', ') }}"
+  relay_recipient_maps: texthash:/etc/postfix/relay_recipients
+  unknown_relay_recipient_reject_code: "450"
+  relay_transport: "relay:[{{ mx_primaire }}]:25"
+  maximal_queue_lifetime: 30d
+  message_size_limit: "52428800"

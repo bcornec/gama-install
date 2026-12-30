@@ -9,3 +9,13 @@
     name: system
     tasks_from: default_ssh_key
 
+- name: 'Use dns playbook'
+  ansible.builtin.import_role:
+    name: dns
+    tasks_from: main
+
+- name: 'Use smtp playbook'
+  ansible.builtin.import_role:
+    name: smtp
+    tasks_from: main
+

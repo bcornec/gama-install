@@ -1,0 +1,41 @@
+$TTL 14400
+@               IN      SOA     ns.hyper-linux.org. hostmaster.hyper-linux.org. ( 
+					2026123050	; serial
+					21600 		; refresh
+					3600 		; retry
+					1209600 	; expire
+					14400 )	; minimum
+; name servers
+                		IN		NS		ns.hyper-linux.org.
+				IN		A		82.66.171.3
+				IN		NS		ns2.afraid.org.
+; mail server
+				IN		MX		5 smtp.hyper-linux.org.
+				IN		MX		20 gama.assoc-gama.fr.
+;				IN		MX		10 smtp.linux-arena.net.
+				IN		TXT		"v=spf1 a mx a:smtp.musique-ancienne.org ip4:82.66.171.3 ~all"
+				IN		TXT		"google-site-verification=8SPF8B6vZ12oG5ggxMNToxxgzKweMcFTksRNcgO2JZo"
+
+ns			IN	A	139.99.96.16
+www			IN	A	82.66.171.3
+ftp			IN	A	82.66.171.3
+smtp			IN	A	82.66.171.3
+joalien			IN	A	82.66.171.3
+vpn			IN	A	82.66.171.3
+; For postsrsd
+srs			IN	MX	5 smtp.musique-ancienne.org.
+srs			IN	MX	20 gama.assoc-gama.fr.
+srs			IN	TXT	"v=spf1 ip4:82.66.171.3 -all"
+ml			IN	A	82.66.171.3
+ml			IN	MX	5 smtp.hyper-linux.org.
+ml			IN	MX	20 gama.assoc-gama.fr.
+ml			IN	TXT	"v=spf1 a mx a:smtp.musique-ancienne.org ip4:82.66.171.3 ~all"
+ml			IN	TXT	"google-site-verification=8SPF8B6vZ12oG5ggxMNToxxgzKweMcFTksRNcgO2JZo"
+
+_dmarc		IN		TXT		"v=DMARC1; p=quarantine; rua=mailto:bruno@hyper-linux.org; ruf=mailto:bruno@hyper-linux.org; fo=1;"
+_dmarc.ml	IN		TXT		"v=DMARC1; p=quarantine; rua=mailto:bruno@hyper-linux.org; ruf=mailto:bruno@hyper-linux.org; fo=1;"
+email._domainkey.hyper-linux.org. 14400	IN TXT	"v=DKIM1; h=sha256; k=rsa; " "p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAv6pxGZeQAy2iLRlixiL6o3LpLBTUJtJ+wKzLwX3bF1pAGPJyoH8efh3GYyAEXJxAYnQgxLHYng2IsHi8pZmFjo6BZYHfC2/OaGhM3N2OAn8J7n9CxsD1ALut8opDS/DJuXt/mtV5b5F0Ol5W1g7J/lh3SxWy2a+u0ATcOJDzUxRbrNl8T1wszwDlES1fo9mabkrX/CnatcXIK9" "aG3o8YlDi1LzI/FtC2Rk2cnYzq+4mqm0BsKpFeu5n133QCk0cJHuqCWLfrsreH7IsMuLCh55yU2qqcEf7Faim431W7iBKmx5anyC1j0KKwvYYXTQmlSyBn87mb+CKvehuLf7uKQQIDAQAB"
+
+; We modify the key computed from the text file skipping the first incorrect line in it
+email._domainkey.hyper-linux.org. 14400	IN TXT	"v=DKIM1; h=sha256; k=rsa; " "p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAv6pxGZeQAy2iLRlixiL6o3LpLBTUJtJ+wKzLwX3bF1pAGPJyoH8efh3GYyAEXJxAYnQgxLHYng2IsHi8pZmFjo6BZYHfC2/OaGhM3N2OAn8J7n9CxsD1ALut8opDS/DJuXt/mtV5b5F0Ol5W1g7J/lh3SxWy2a+u0ATcOJDzUxRbrNl8T1wszwDlES1fo9mabkrX/CnatcXIK9" "aG3o8YlDi1LzI/FtC2Rk2cnYzq+4mqm0BsKpFeu5n133QCk0cJHuqCWLfrsreH7IsMuLCh55yU2qqcEf7Faim431W7iBKmx5anyC1j0KKwvYYXTQmlSyBn87mb+CKvehuLf7uKQQIDAQAB"
+email._domainkey.ml.hyper-linux.org. 14400 IN TXT "v=DKIM1; h=sha256; k=rsa; " "p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1rWAWMZJ0O8vluLawoGDwlYiNvTgaq90BppTo2OC3znM4oNJrHb4iSNAsVtUQBFp+kbqmrG1F5MonUEzayLG5aDwTSjfSWhZVdKB1MCxdWGDHWlr0XCquCOfKX3Leqk7s6KP1wL9XC6YVJIeQXTaDUDHynkX2vikoCwOpjpaQq2YhYT5DN7N3oLkz0QgdProNGrNO1YNvu3g1+" "pLZ6MKw73/Kxm6MkE5bt2zRO4cmlBztOSpGP02TcYyH+eHJSmlDksEXHxaIiaFGife4o89aS8TQsjwYswitwOmUsD5dUAPtTwQUC9odcDwxxNlJEeMolDLTETR4qnqcvOmnRNImQIDAQAB"

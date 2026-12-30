@@ -1,0 +1,95 @@
+---
+- name: Check dns_role
+  ansible.builtin.assert:
+    that: dns_role is defined and dns_role in ['primary', 'secondary']
+    fail_msg: "Definir dns_role=primary ou dns_role=secondary dans l'inventaire"
+    quiet: true
+
+- name: Select zones for this role
+  ansible.builtin.set_fact:
+    dns_zones: "{{ dns_zones_primary if dns_role == 'primary' else dns_zones_secondary }}"
+
+- name: Ensure BIND is installed
+  become: true
+  become_user: root
+  ansible.builtin.apt:
+    name: [bind9, bind9-utils, bind9-dnsutils]
+    state: present
+    update_cache: true
+  tags: packages
+
+# Ne pas abandonner le role primaire si la maison ne peut pas prendre le relais
+- name: Ensure home DNS accepts zone transfers
+  ansible.builtin.command: "dig +tcp +time=5 +tries=2 @{{ dns_maison }} {{ item }} AXFR"
+  loop: "{{ dns_zones }}"
+  register: dns_axfr
+  changed_when: false
+  check_mode: false
+  failed_when: "'XFR size' not in dns_axfr.stdout"
+  when: dns_role == 'secondary'
+
+- name: Configure BIND options
+  become: true
+  become_user: root
+  ansible.builtin.template:
+    src: templates/etc/named.conf.options.j2
+    dest: /etc/bind/named.conf.options
+    owner: root
+    group: bind
+    mode: "0644"
+    backup: true
+    validate: named-checkconf %s
+  notify:
+    - restart named
+
+- name: Copy zone files
+  become: true
+  become_user: root
+  ansible.builtin.copy:
+    src: "db.{{ item }}"
+    dest: "/etc/bind/db.{{ item }}"
+    owner: root
+    group: bind
+    mode: "0644"
+    backup: true
+    validate: "named-checkzone {{ item }} %s"
+  loop: "{{ dns_zones }}"
+  when: dns_role == 'primary'
+  notify:
+    - restart named
+
+- name: Declare zones
+  become: true
+  become_user: root
+  ansible.builtin.blockinfile:
+    path: /etc/bind/named.conf.local
+    marker: "// {mark} ANSIBLE dns-secours"
+    block: "{{ lookup('ansible.builtin.template', 'templates/etc/named.conf.local.j2') }}"
+  notify:
+    - restart named
+
+- name: Check the whole configuration before restart
+  become: true
+  become_user: root
+  ansible.builtin.command: named-checkconf -z
+  changed_when: false
+
+- name: Ensure BIND is running and enabled
+  become: true
+  become_user: root
+  ansible.builtin.service:
+    name: named
+    state: started
+    enabled: true
+
+- name: Apply now
+  ansible.builtin.meta: flush_handlers
+
+- name: Ensure each zone is served
+  ansible.builtin.command: "dig +norec +time=3 +tries=2 @{{ dns_ip }} {{ item }} SOA"
+  loop: "{{ dns_zones }}"
+  register: dns_soa
+  changed_when: false
+  until: "'status: NOERROR' in dns_soa.stdout and 'flags: qr aa' in dns_soa.stdout"
+  retries: 10
+  delay: 3
