@@ -3,6 +3,7 @@ mx_primaire: 82.66.171.3
 
 # Domaines dont le mail est garde puis livre a mx_primaire
 mx_domaines:
+  - mondorescue.org
   - musique-ancienne.org
   - hyper-linux.org
   - ml.hyper-linux.org
@@ -10,6 +11,7 @@ mx_domaines:
 
 # Noms acceptes dans chacun de ces domaines (roles/smtp/files/server_int/aliases)
 mx_domaines_aliases:
+  - mondorescue.org
   - musique-ancienne.org
   - hyper-linux.org
 mx_aliases: >-

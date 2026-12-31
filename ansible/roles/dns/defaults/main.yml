@@ -5,11 +5,13 @@ dns_maison: 82.66.171.3
 
 # primary : zones lues dans roles/dns/files/db.<zone> (produites par prepare-zones.sh)
 dns_zones_primary:
+  - mondorescue.org
   - musique-ancienne.org
   - hyper-linux.org
 
 # secondary : zones transferees depuis la maison
 dns_zones_secondary:
+  - mondorescue.org
   - musique-ancienne.org
   - hyper-linux.org
   - project-builder.org
